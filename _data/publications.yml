@@ -1,11 +1,12 @@
-# - year: 2026
-#   title: "Test Title."
-#   authors: ["Penghan Lin", "San Zhang", "Si Li", "Wu Wang"]
-#   venue: "Cyberpunk 2077"
-#   project: "https://example.com/project"
-#   summary: "Test description."
+# - year: YYYY
+#   title: "Title"  # Use |- for preferred line breaks in wide columns.
+#   image: "Path"
+#   image_alt: "Caption"
+#   authors: ["Author 1", "Author 2", "Author 3"]
+#   venue: "Conference or Journal"
+#   highlight: "Award"
+#   project: "URL"
+#   summary: "Description"
 #   links:
 #     - label: "Paper"
-#       url: "https://example.com/paper.pdf"
-#     - label: "Code"
-#     - label: "Slide"
+#       url: "URL"

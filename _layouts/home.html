@@ -3,54 +3,90 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ site.author }}</title>
-  <meta property="og:title" content="{{ site.author }}">
+  <title>{{ page.title | escape }}</title>
+  <meta name="description" content="{{ page.description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <meta property="og:title" content="{{ page.title | escape }}">
+  <meta property="og:description" content="{{ page.description | escape }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
   <meta property="og:type" content="website">
-  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 </head>
 <body>
   <main class="page">
+    {{ content }}
 
-    <header class="intro">
-      <h1 class="name">{{ site.author }}</h1>
-      {{ content }}
-    </header>
-
-    {% if site.data.publications %}
+    {% assign pubs = site.data.publications %}
+    {% if pubs.size > 0 %}
     <section class="publications">
       <h2>Publications</h2>
-      {% assign pubs = site.data.publications | sort: "year" | reverse %}
+      {% assign pubs = pubs | sort: "year" | reverse %}
       {% for pub in pubs %}
-      <article class="pub-card">
-        <h3 class="pub-title">
-          <span class="pub-title-text">
-            {%- if pub.project -%}<a href="{{ pub.project }}">{{ pub.title }}</a>
-            {%- else -%}{{ pub.title }}{%- endif -%}
-          </span>
-          {%- if pub.venue -%}<span class="pub-venue-tag">{{ pub.venue }}</span>{%- endif -%}
-        </h3>
-        <p class="pub-authors">
-          {%- for a in pub.authors -%}
-            {% if a == site.author %}<strong>{{ a }}</strong>{%- else -%}{{ a }}{%- endif -%}
-            {%- unless forloop.last %}, {% endunless -%}
-          {%- endfor -%}
-        </p>
-        {% if pub.summary %}<p class="pub-summary">{{ pub.summary }}</p>{% endif %}
-        {% if pub.links %}
-        <p class="pub-links">
-          {%- for l in pub.links -%}
-            {%- if l.url -%}<a href="{{ l.url }}">[{{ l.label }}]</a>
-            {%- else -%}<span class="pub-links-plain">[{{ l.label }}]</span>{%- endif -%}
-          {%- endfor -%}
-        </p>
-        {%- endif -%}
+      <article class="pub">
+        {% if pub.image and pub.image != empty %}
+        <img class="pub-image" src="{{ pub.image | relative_url | escape }}"
+             alt="{{ pub.image_alt | escape }}" loading="lazy" decoding="async">
+        {% endif %}
+        <div class="pub-info">
+          {% assign highlight = pub.highlight | strip %}
+          {% if pub.venue or pub.year or highlight != empty %}
+          <p class="pub-meta">
+            {%- if pub.venue %}<span class="pub-venue">{{ pub.venue | escape }}</span>{% endif -%}
+            {%- if pub.venue and pub.year %}&nbsp;<span class="pub-separator">·</span>&nbsp;{% endif -%}
+            {{- pub.year | escape -}}
+            {%- if highlight != empty -%}
+              {%- if pub.venue or pub.year %}&nbsp;<span class="pub-separator">·</span>&nbsp;{% endif -%}
+              <span class="pub-highlight">{{ highlight | escape }}</span>
+            {%- endif -%}
+          </p>
+          {% endif %}
+          <h3>
+            {%- if pub.project -%}
+              <a href="{{ pub.project | escape }}">{{ pub.title | escape }}</a>
+            {%- else -%}
+              {{ pub.title | escape }}
+            {%- endif -%}
+          </h3>
+          <p class="authors">
+            {%- for author in pub.authors -%}
+              {% if author == site.author %}<strong>{{ author | escape }}</strong>{% else %}{{ author | escape }}{% endif %}
+              {%- unless forloop.last %}, {% endunless -%}
+            {%- endfor -%}
+          </p>
+          {% if pub.summary %}<p class="summary">{{ pub.summary | escape }}</p>{% endif %}
+          {% assign links = pub.links | where_exp: "link", "link.url and link.url != empty" %}
+          {% if links.size > 0 %}
+          <div class="pub-links">
+            {% for link in links %}
+            <a href="{{ link.url | escape }}">[{{ link.label | escape }}]</a>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
       </article>
       {% endfor %}
     </section>
     {% endif %}
 
-    <footer class="footer">Last updated: <time datetime="{{ site.time | date: '%Y-%m' }}">{{ site.time | date: "%B %Y" }}</time></footer>
+    {% assign awards = site.data.awards %}
+    {% if awards.size > 0 %}
+    <section class="awards">
+      <h2>Awards</h2>
+      <ul>
+        {% assign awards = awards | sort: "date" | reverse %}
+        {% for award in awards %}
+        <li>
+          <time datetime="{{ award.date | escape }}">{{ award.date | escape }}</time>
+          {{ award.text | escape | markdownify }}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
 
+    {% if page.last_updated %}
+    <footer>Last updated: <time datetime="{{ page.last_updated | date: '%Y-%m' }}">{{ page.last_updated | date: "%B %Y" }}</time></footer>
+    {% endif %}
   </main>
 </body>
 </html>
